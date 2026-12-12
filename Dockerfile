@@ -9,13 +9,17 @@ FROM alpine:3.23
 COPY --from=typst /bin/typst /bin/typst
 
 # cmarker package ships prebuilt WASM; download with busybox wget so no
-# curl/tar packages are required and everything stays in one layer
+# curl/tar packages are required and everything stays in one layer.
+# Installed under a world-readable path (not /root) and pointed at via
+# XDG_DATA_HOME so the image also works when run with --user <non-root>.
 ARG CMARKER_VERSION=0.1.10
+ENV XDG_DATA_HOME=/usr/local/share
 RUN set -eux; \
-    pkg_dir="/root/.local/share/typst/packages/preview/cmarker/${CMARKER_VERSION}"; \
+    pkg_dir="${XDG_DATA_HOME}/typst/packages/preview/cmarker/${CMARKER_VERSION}"; \
     mkdir -p "$pkg_dir"; \
     wget -qO- "https://packages.typst.org/preview/cmarker-${CMARKER_VERSION}.tar.gz" \
-      | tar -xz -C "$pkg_dir"
+      | tar -xz -C "$pkg_dir"; \
+    chmod -R a+rX "${XDG_DATA_HOME}/typst"
 
 # Noto Sans variable fonts (normal + italic), SIL Open Font License 1.0.
 # Pinned to a google/fonts commit for reproducibility. Placed in

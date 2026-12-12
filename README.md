@@ -20,6 +20,15 @@ podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest hello.md
 the source file. That's it — no templates or output names to specify.
 Download size: ~31 MB.
 
+**File ownership.** With rootless Podman (the default) the PDF is
+created as you automatically. Docker runs containers as root by
+default, so pass `--user` to keep the PDF yours:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
+  ghcr.io/app/md2pdf:latest hello.md
+```
+
 Need raw Typst? Override the entrypoint with `--entrypoint typst` and
 pass normal Typst arguments.
 

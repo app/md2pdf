@@ -32,6 +32,14 @@ PDF_OUTPUT="${MD_FILE%.*}.pdf"
 
 RUN_ARGS=(run --rm -v "$MD_DIR:/work" -w /work)
 
+# Docker runs containers as root by default, which would leave the PDF
+# owned by root on the host. Run as the invoking user instead. (Rootless
+# Podman already maps the container user to the host user, so no flag
+# is needed there.)
+case "$CONTAINER_ENGINE" in
+  *docker) RUN_ARGS+=(--user "$(id -u):$(id -g)") ;;
+esac
+
 # Prefer the repo-local template (single source of truth with the image);
 # the image also ships an identical one at /template.typ as a fallback
 if [ -f "$SCRIPT_DIR/template.typ" ]; then
