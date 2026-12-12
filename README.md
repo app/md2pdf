@@ -10,12 +10,14 @@ Markdown file in your current directory:
 ```bash
 echo '# Hello PDF' > hello.md
 
-podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest \
-  compile --input mdfile=hello.md /template.typ hello.pdf
+podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest hello.md
 ```
 
 (or `docker run` instead of `podman run`). Result: `hello.pdf` next to
-the source file.
+the source file. That's it — no templates or output names to specify.
+
+Need raw Typst? Override the entrypoint with `--entrypoint typst` and
+pass normal Typst arguments.
 
 The image is multi-arch (`linux/amd64`, `linux/arm64` — Apple Silicon);
 the right variant is pulled automatically. It embeds the **Noto Sans**

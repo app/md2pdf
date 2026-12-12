@@ -40,8 +40,6 @@ fi
 
 echo "Compiling $MD_FILE -> $PDF_OUTPUT..."
 
-"$CONTAINER_ENGINE" "${RUN_ARGS[@]}" \
-  ghcr.io/app/md2pdf \
-  compile --input mdfile="$MD_FILE" /template.typ "$PDF_OUTPUT"
+"$CONTAINER_ENGINE" "${RUN_ARGS[@]}" ghcr.io/app/md2pdf "$MD_FILE"
 
 echo "PDF created: $MD_DIR/$PDF_OUTPUT"

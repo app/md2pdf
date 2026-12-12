@@ -30,10 +30,13 @@ RUN set -eux; \
     wget -qO "$font_dir/NotoSans-Italic.ttf" "$base/NotoSans-Italic%5Bwdth,wght%5D.ttf"; \
     wget -qO "$font_dir/OFL.txt" "$base/OFL.txt"
 
-# Baked-in template so the image is self-contained:
-# podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest \
-#   compile --input mdfile=file.md /template.typ file.pdf
+# Baked-in template so the image is self-contained
 COPY template.typ /template.typ
+
+# Friendly entrypoint: takes just the Markdown file name and writes
+# the PDF next to it. For raw typst use --entrypoint typst.
+COPY entrypoint.sh /usr/local/bin/md2pdf
+RUN chmod +x /usr/local/bin/md2pdf
 
 LABEL org.opencontainers.image.title="md2pdf" \
       org.opencontainers.image.description="Markdown to PDF converter (Typst + cmarker)" \
@@ -41,4 +44,4 @@ LABEL org.opencontainers.image.title="md2pdf" \
       org.opencontainers.image.licenses="MIT"
 
 WORKDIR /work
-ENTRYPOINT ["typst"]
+ENTRYPOINT ["/usr/local/bin/md2pdf"]
