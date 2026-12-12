@@ -15,6 +15,7 @@ podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest hello.md
 
 (or `docker run` instead of `podman run`). Result: `hello.pdf` next to
 the source file. That's it — no templates or output names to specify.
+Download size: ~31 MB.
 
 Need raw Typst? Override the entrypoint with `--entrypoint typst` and
 pass normal Typst arguments.
