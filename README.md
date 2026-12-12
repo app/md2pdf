@@ -18,14 +18,13 @@ podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest \
 the source file.
 
 The image is multi-arch (`linux/amd64`, `linux/arm64` — Apple Silicon);
-the right variant is pulled automatically. Without host fonts it uses
-Typst's embedded fonts; with the helper script below it picks up your
-system fonts.
+the right variant is pulled automatically. It embeds the **Noto Sans**
+font (SIL Open Font License 1.0), so no font installation is needed.
 
-## Helper script (host fonts)
+## Helper script
 
-Clone the repo to use `md2pdf.sh`, which automatically mounts your
-system fonts (via fontconfig) for nicer typography:
+Clone the repo to use `md2pdf.sh`, a thin wrapper that mounts a local
+`template.typ` (if present) and runs the same conversion:
 
 ```bash
 git clone https://github.com/app/md2pdf && cd md2pdf

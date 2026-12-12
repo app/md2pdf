@@ -17,6 +17,19 @@ RUN set -eux; \
     wget -qO- "https://packages.typst.org/preview/cmarker-${CMARKER_VERSION}.tar.gz" \
       | tar -xz -C "$pkg_dir"
 
+# Noto Sans variable fonts (normal + italic), SIL Open Font License 1.0.
+# Pinned to a google/fonts commit for reproducibility. Placed in
+# /usr/share/fonts so typst discovers them automatically (no fontconfig
+# needed; typst falls back to scanning standard font directories).
+ARG GFONTS_SHA=8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5
+RUN set -eux; \
+    font_dir="/usr/share/fonts/md2pdf"; \
+    mkdir -p "$font_dir"; \
+    base="https://raw.githubusercontent.com/google/fonts/${GFONTS_SHA}/ofl/notosans"; \
+    wget -qO "$font_dir/NotoSans.ttf" "$base/NotoSans%5Bwdth,wght%5D.ttf"; \
+    wget -qO "$font_dir/NotoSans-Italic.ttf" "$base/NotoSans-Italic%5Bwdth,wght%5D.ttf"; \
+    wget -qO "$font_dir/OFL.txt" "$base/OFL.txt"
+
 # Baked-in template so the image is self-contained:
 # podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest \
 #   compile --input mdfile=file.md /template.typ file.pdf

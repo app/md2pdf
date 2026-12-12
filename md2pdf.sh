@@ -12,18 +12,6 @@ usage() {
 # Directory of this script; template.typ lives next to it
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
-# Populates FONT_VOLS and FONT_PATH_ARGS with font directories
-# discovered via fontconfig (distro-agnostic)
-collect_fonts() {
-  FONT_VOLS=()
-  FONT_PATH_ARGS=()
-  command -v fc-list &>/dev/null || return
-  while IFS= read -r dir; do
-    FONT_VOLS+=("-v" "$dir:$dir:ro")
-    FONT_PATH_ARGS+=("--font-path" "$dir")
-  done < <(fc-list : file | sed 's|/[^/]*:[[:space:]]*$||' | sort -u)
-}
-
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -50,13 +38,10 @@ if [ -f "$SCRIPT_DIR/template.typ" ]; then
   RUN_ARGS+=(-v "$SCRIPT_DIR/template.typ:/template.typ:ro")
 fi
 
-collect_fonts
-RUN_ARGS+=("${FONT_VOLS[@]}")
-
 echo "Compiling $MD_FILE -> $PDF_OUTPUT..."
 
 "$CONTAINER_ENGINE" "${RUN_ARGS[@]}" \
   ghcr.io/app/md2pdf \
-  compile "${FONT_PATH_ARGS[@]}" --input mdfile="$MD_FILE" /template.typ "$PDF_OUTPUT"
+  compile --input mdfile="$MD_FILE" /template.typ "$PDF_OUTPUT"
 
 echo "PDF created: $MD_DIR/$PDF_OUTPUT"

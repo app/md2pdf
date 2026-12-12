@@ -5,10 +5,10 @@
 #set page(margin: (x: 2.5cm, y: 2.5cm))
 
 // Font: clean sans-serif, better readability for business documents.
-// If none of these are available (e.g. no host fonts mounted), Typst
-// falls back to its embedded fonts automatically.
+// Noto Sans (variable, OFL-1.0) is embedded in the image at
+// /usr/share/fonts/md2pdf and discovered automatically.
 #set text(
-  font: ("Noto Sans", "Liberation Sans", "DejaVu Sans"),
+  font: "Noto Sans",
   size: 10.5pt,
   lang: "ru",
 )
