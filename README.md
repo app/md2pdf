@@ -4,17 +4,25 @@ Container-based Markdown → PDF converter using Typst and cmarker.
 
 ## Quick Start
 
-Use the prebuilt image — no local build required. Multi-arch
-(`linux/amd64`, `linux/arm64` — Apple Silicon), the right variant is
-pulled automatically:
+For someone who has never used this project — from zero to a PDF:
 
 ```bash
+# 1. Get the repo (it contains the md2pdf.sh helper script)
+git clone https://github.com/app/md2pdf && cd md2pdf
+
+# 2. Pull the prebuilt image (no local build needed)
 podman pull ghcr.io/app/md2pdf:latest    # or: docker pull ghcr.io/app/md2pdf:latest
-./md2pdf.sh file.md
+
+# 3. Convert your first file
+echo '# Hello PDF' > hello.md
+./md2pdf.sh hello.md
 ```
 
-The PDF is created next to the source file. Host fonts are picked up
+Result: `hello.pdf` next to the source file. Host fonts are picked up
 automatically via fontconfig.
+
+The image is multi-arch (`linux/amd64`, `linux/arm64` — Apple Silicon);
+the right variant is pulled automatically.
 
 ## Build from source
 
