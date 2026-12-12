@@ -1,5 +1,8 @@
 # md2pdf (typst-cmarker)
 
+[![Build](https://github.com/app/md2pdf/actions/workflows/docker-image.yml/badge.svg?branch=main)](https://github.com/app/md2pdf/actions/workflows/docker-image.yml)
+[![Last build](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fapp%2Fmd2pdf%2Fstatus%2Fstatus.json)](https://github.com/app/md2pdf/actions/workflows/docker-image.yml)
+
 Container-based Markdown → PDF converter using Typst and cmarker.
 
 ## Quick Start

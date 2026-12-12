@@ -7,7 +7,7 @@ on:
     branches: [ "main" ]
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -50,3 +50,47 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  status:
+    # Publishes the last-build badge JSON. Runs even when the build fails,
+    # so the badge turns red instead of showing a stale green.
+    needs: build
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compose the status badge
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          now="$(date -u '+%Y-%m-%d %H:%M') UTC"
+          if [ "$BUILD_RESULT" = "success" ]; then
+            color=green
+            typst=$(grep -oE 'ghcr\.io/typst/typst:[0-9][^ "]*' Dockerfile | head -1 | cut -d: -f2)
+            cmarker=$(grep -oE 'ARG CMARKER_VERSION=[0-9.]+' Dockerfile | head -1 | cut -d= -f2)
+            message="$now · typst $typst / cmarker $cmarker"
+          else
+            color=red
+            message="$now · failed"
+          fi
+          jq -n \
+            --arg message "$message" \
+            --arg color "$color" \
+            '{schemaVersion: 1, label: "build", message: $message, color: $color, cacheSeconds: 300}' \
+            > status.json
+          cat status.json
+
+      - name: Publish the status branch
+        # The branch holds a single commit with status.json; the checkout
+        # credentials cover the push, so no token is written into the URL.
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan status
+          git read-tree --empty
+          git add status.json
+          git commit --allow-empty -q -m "chore: update the build status badge"
+          git push --force origin status
