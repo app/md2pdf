@@ -27,12 +27,10 @@
   fill: luma(200),
 )
 
-// Headings — small spacing above and below
-#show heading: it => {
-  v(0.6em, weak: true)
-  it
-  v(0.6em, weak: true)
-}
+// Headings use Typst's built-in styling (bold, 1.4em/1.2em by level) and
+// built-in spacing (block above/below, sticky). Do not add a custom
+// `#show heading` rule: weak spacers around the heading collapse the
+// built-in above/below spacing and glue headings to the surrounding text.
 
 // Typst cannot fetch remote images (no network access when compiling),
 // so an image with an http(s) URL would abort the whole build. Override
