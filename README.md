@@ -34,8 +34,9 @@ automatically. Docker runs containers as root by default, so the `--user`
 flag keeps the PDF yours.
 
 **The image.** Multi-arch (`linux/amd64`, `linux/arm64` — Apple Silicon,
-the right variant is pulled automatically), ~31 MB to download, embeds
-Noto Sans (SIL Open Font License 1.0).
+the right variant is pulled automatically). Downloads as ~32 MB of
+compressed layers and unpacks to ~70 MB on disk. Embeds Noto Sans
+(SIL Open Font License 1.0).
 
 **Raw Typst.** Override the entrypoint (`--entrypoint typst`) to pass
 normal Typst arguments.
