@@ -4,25 +4,34 @@ Container-based Markdown → PDF converter using Typst and cmarker.
 
 ## Quick Start
 
-For someone who has never used this project — from zero to a PDF:
+No installation needed — the image is self-contained. Convert any
+Markdown file in your current directory:
 
 ```bash
-# 1. Get the repo (it contains the md2pdf.sh helper script)
-git clone https://github.com/app/md2pdf && cd md2pdf
-
-# 2. Pull the prebuilt image (no local build needed)
-podman pull ghcr.io/app/md2pdf:latest    # or: docker pull ghcr.io/app/md2pdf:latest
-
-# 3. Convert your first file
 echo '# Hello PDF' > hello.md
-./md2pdf.sh hello.md
+
+podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest \
+  compile --input mdfile=hello.md /template.typ hello.pdf
 ```
 
-Result: `hello.pdf` next to the source file. Host fonts are picked up
-automatically via fontconfig.
+(or `docker run` instead of `podman run`). Result: `hello.pdf` next to
+the source file.
 
 The image is multi-arch (`linux/amd64`, `linux/arm64` — Apple Silicon);
-the right variant is pulled automatically.
+the right variant is pulled automatically. Without host fonts it uses
+Typst's embedded fonts; with the helper script below it picks up your
+system fonts.
+
+## Helper script (host fonts)
+
+Clone the repo to use `md2pdf.sh`, which automatically mounts your
+system fonts (via fontconfig) for nicer typography:
+
+```bash
+git clone https://github.com/app/md2pdf && cd md2pdf
+podman pull ghcr.io/app/md2pdf:latest
+./md2pdf.sh hello.md
+```
 
 ## Build from source
 
@@ -46,4 +55,4 @@ which rebuilds the image automatically. Manual trigger:
 ## Requirements
 
 - Podman or Docker
-- Bash
+- Bash (only for the helper script)

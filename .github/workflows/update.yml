@@ -60,7 +60,7 @@ jobs:
 
           if [ "$cmarker_latest" != "$cmarker_current" ]; then
             sed -i "s|ARG CMARKER_VERSION=${cmarker_current}|ARG CMARKER_VERSION=${cmarker_latest}|" Dockerfile
-            sed -i "s|@preview/cmarker:${cmarker_current}|@preview/cmarker:${cmarker_latest}|" md2pdf.sh
+            sed -i "s|@preview/cmarker:${cmarker_current}|@preview/cmarker:${cmarker_latest}|" template.typ
             notes+=("cmarker ${cmarker_current} -> ${cmarker_latest}")
             changed=1
           fi
@@ -72,7 +72,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Dockerfile md2pdf.sh
+          git add Dockerfile template.typ
           git commit -m "chore: update dependencies (${notes[*]})"
           git push origin HEAD:main
           echo "Pushed update: ${notes[*]}"

@@ -9,52 +9,8 @@ usage() {
   exit 1
 }
 
-cleanup() {
-  rm -f "$TMP_TYP"
-}
-
-# Writes the Typst template to the temporary file $TMP_TYP
-write_template() {
-  cat << 'EOF' > "$TMP_TYP"
-#import "@preview/cmarker:0.1.10"
-#let filename = sys.inputs.at("mdfile", default: none)
-
-// Page
-#set page(margin: (x: 2.5cm, y: 2.5cm))
-
-// Font: clean sans-serif, better readability for business documents
-#set text(
-  font: ("Noto Sans", "Liberation Sans", "DejaVu Sans"),
-  size: 10.5pt,
-  lang: "ru",
-)
-
-// Line height and paragraph spacing
-#set par(
-  leading: 0.75em,
-  spacing: 1.4em,
-  justify: false,
-)
-
-// Horizontal rules — thin and light
-#show line: _ => block(
-  width: 100%,
-  height: 1pt,
-  fill: luma(200),
-)
-
-// Headings — small spacing above and below
-#show heading: it => {
-  v(0.6em, weak: true)
-  it
-  v(0.6em, weak: true)
-}
-
-#if filename != none {
-  cmarker.render(read("/work/" + filename))
-}
-EOF
-}
+# Directory of this script; template.typ lives next to it
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 # Populates FONT_VOLS and FONT_PATH_ARGS with font directories
 # discovered via fontconfig (distro-agnostic)
@@ -86,21 +42,21 @@ MD_DIR=$(dirname "$MD_INPUT")
 MD_FILE=$(basename "$MD_INPUT")
 PDF_OUTPUT="${MD_FILE%.*}.pdf"
 
-TMP_TYP=$(mktemp --suffix=.typ)
-trap cleanup EXIT
+RUN_ARGS=(run --rm -v "$MD_DIR:/work" -w /work)
 
-write_template
+# Prefer the repo-local template (single source of truth with the image);
+# the image also ships an identical one at /template.typ as a fallback
+if [ -f "$SCRIPT_DIR/template.typ" ]; then
+  RUN_ARGS+=(-v "$SCRIPT_DIR/template.typ:/template.typ:ro")
+fi
+
 collect_fonts
+RUN_ARGS+=("${FONT_VOLS[@]}")
 
 echo "Compiling $MD_FILE -> $PDF_OUTPUT..."
 
-"$CONTAINER_ENGINE" run --rm \
-  -v "$MD_DIR:/work" \
-  -v "$TMP_TYP:/template.typ:ro" \
-  "${FONT_VOLS[@]}" \
-  -w /work \
+"$CONTAINER_ENGINE" "${RUN_ARGS[@]}" \
   ghcr.io/app/md2pdf \
   compile "${FONT_PATH_ARGS[@]}" --input mdfile="$MD_FILE" /template.typ "$PDF_OUTPUT"
-cleanup
 
 echo "PDF created: $MD_DIR/$PDF_OUTPUT"

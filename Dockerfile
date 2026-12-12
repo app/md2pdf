@@ -17,6 +17,11 @@ RUN set -eux; \
     wget -qO- "https://packages.typst.org/preview/cmarker-${CMARKER_VERSION}.tar.gz" \
       | tar -xz -C "$pkg_dir"
 
+# Baked-in template so the image is self-contained:
+# podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest \
+#   compile --input mdfile=file.md /template.typ file.pdf
+COPY template.typ /template.typ
+
 LABEL org.opencontainers.image.title="md2pdf" \
       org.opencontainers.image.description="Markdown to PDF converter (Typst + cmarker)" \
       org.opencontainers.image.source="https://github.com/app/md2pdf" \
