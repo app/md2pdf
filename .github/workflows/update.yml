@@ -1,0 +1,78 @@
+name: Update dependencies
+
+# Checks for new Typst / cmarker releases and pushes updates directly to main.
+# The "Docker Image CI" workflow rebuilds the image automatically afterwards.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check and apply updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          # --- currently pinned versions ---
+          typst_current=$(grep -oE 'ghcr\.io/typst/typst:[0-9][^ "]*' Dockerfile | head -1 | cut -d: -f2)
+          cmarker_current=$(grep -oE 'ARG CMARKER_VERSION=[0-9.]+' Dockerfile | head -1 | cut -d= -f2)
+          echo "current: typst=${typst_current} cmarker=${cmarker_current}"
+
+          # --- latest stable Typst release ---
+          typst_latest=$(curl -fsSL https://api.github.com/repos/typst/typst/releases/latest | jq -r .tag_name)
+          typst_latest=${typst_latest#v}
+
+          # the GHCR image may lag behind the release; only bump if the tag exists
+          token=$(curl -fsSL "https://ghcr.io/token?scope=repository:typst/typst:pull" | jq -r .token)
+          if ! curl -fsSL -H "Authorization: Bearer $token" \
+               "https://ghcr.io/v2/typst/typst/tags/list" \
+             | jq -e --arg t "$typst_latest" '[.tags[]] | index($t) != null' >/dev/null; then
+            echo "::notice::ghcr.io/typst/typst:${typst_latest} is not published yet, skipping typst"
+            typst_latest="$typst_current"
+          fi
+
+          # --- latest cmarker version (Typst package registry) ---
+          cmarker_latest=$(curl -fsSL https://packages.typst.org/preview/index.json \
+            | jq -r '[.[] | select(.name=="cmarker") | .version]
+                     | max_by(split(".") | map(tonumber))')
+
+          echo "latest:  typst=${typst_latest} cmarker=${cmarker_latest}"
+
+          changed=0
+          notes=()
+
+          if [ "$typst_latest" != "$typst_current" ]; then
+            sed -i "s|ghcr.io/typst/typst:${typst_current}|ghcr.io/typst/typst:${typst_latest}|" Dockerfile
+            notes+=("typst ${typst_current} -> ${typst_latest}")
+            changed=1
+          fi
+
+          if [ "$cmarker_latest" != "$cmarker_current" ]; then
+            sed -i "s|ARG CMARKER_VERSION=${cmarker_current}|ARG CMARKER_VERSION=${cmarker_latest}|" Dockerfile
+            sed -i "s|@preview/cmarker:${cmarker_current}|@preview/cmarker:${cmarker_latest}|" md2pdf.sh
+            notes+=("cmarker ${cmarker_current} -> ${cmarker_latest}")
+            changed=1
+          fi
+
+          if [ "$changed" -eq 0 ]; then
+            echo "No updates available"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Dockerfile md2pdf.sh
+          git commit -m "chore: update dependencies (${notes[*]})"
+          git push origin HEAD:main
+          echo "Pushed update: ${notes[*]}"
