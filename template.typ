@@ -34,6 +34,22 @@
   v(0.6em, weak: true)
 }
 
+// Typst cannot fetch remote images (no network access when compiling),
+// so an image with an http(s) URL would abort the whole build. Override
+// cmarker's image handler: render remote images as their alt text, which
+// also keeps an enclosing link intact (e.g. a badge still links to its
+// target). Local images are passed through to Typst unchanged.
+#let image-safe(src, alt: none, ..args) = {
+  if src.starts-with("http://") or src.starts-with("https://") {
+    if alt != none { [#alt] } else { [] }
+  } else {
+    image(src, alt: alt, ..args)
+  }
+}
+
 #if filename != none {
-  cmarker.render(read("/work/" + filename))
+  cmarker.render(
+    read("/work/" + filename),
+    scope: (image: image-safe),
+  )
 }
