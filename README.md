@@ -7,34 +7,38 @@ Container-based Markdown → PDF converter using Typst and cmarker.
 
 ## Quick Start
 
-No installation needed — the image is self-contained. Convert any
-Markdown file in your current directory:
+Create a test file:
 
 ```bash
 echo '# Hello PDF' > hello.md
+```
 
+Convert with Podman:
+
+```bash
 podman run --rm -v "$PWD:/work" ghcr.io/app/md2pdf:latest hello.md
 ```
 
-(or `docker run` instead of `podman run`). Result: `hello.pdf` next to
-the source file. That's it — no templates or output names to specify.
-Download size: ~31 MB.
-
-**File ownership.** With rootless Podman (the default) the PDF is
-created as you automatically. Docker runs containers as root by
-default, so pass `--user` to keep the PDF yours:
+Or with Docker:
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
-  ghcr.io/app/md2pdf:latest hello.md
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/app/md2pdf:latest hello.md
 ```
 
-Need raw Typst? Override the entrypoint with `--entrypoint typst` and
-pass normal Typst arguments.
+`hello.pdf` is created next to the source file.
 
-The image is multi-arch (`linux/amd64`, `linux/arm64` — Apple Silicon);
-the right variant is pulled automatically. It embeds the **Noto Sans**
-font (SIL Open Font License 1.0), so no font installation is needed.
+## Notes
+
+**File ownership.** Rootless Podman (the default) creates the PDF as you
+automatically. Docker runs containers as root by default, so the `--user`
+flag keeps the PDF yours.
+
+**The image.** Multi-arch (`linux/amd64`, `linux/arm64` — Apple Silicon,
+the right variant is pulled automatically), ~31 MB to download, embeds
+Noto Sans (SIL Open Font License 1.0).
+
+**Raw Typst.** Override the entrypoint (`--entrypoint typst`) to pass
+normal Typst arguments.
 
 ## Helper script
 
@@ -55,9 +59,6 @@ podman build -t ghcr.io/app/md2pdf .
 
 Or use the image built by GitHub Actions on every push to `main`
 (`ghcr.io/app/md2pdf:latest`, plus a `sha-<commit>` tag).
-
-Multi-arch: `linux/amd64` and `linux/arm64` (matches the upstream
-Typst image, which does not publish 32-bit ARM binaries).
 
 ## Automated updates
 
