@@ -16,7 +16,7 @@ cleanup() {
 # Writes the Typst template to the temporary file $TMP_TYP
 write_template() {
   cat << 'EOF' > "$TMP_TYP"
-#import "@preview/cmarker:0.1.8"
+#import "@preview/cmarker:0.1.10"
 #let filename = sys.inputs.at("mdfile", default: none)
 
 // Page
@@ -72,6 +72,13 @@ collect_fonts() {
 # Main
 # ---------------------------------------------------------------------------
 
+# Container engine: prefer podman, fall back to docker
+CONTAINER_ENGINE=$(command -v podman || command -v docker)
+if [ -z "$CONTAINER_ENGINE" ]; then
+  echo "Error: neither podman nor docker found in PATH" >&2
+  exit 1
+fi
+
 [ -z "$1" ] && usage
 
 MD_INPUT=$(realpath "$1")
@@ -87,7 +94,7 @@ collect_fonts
 
 echo "Compiling $MD_FILE -> $PDF_OUTPUT..."
 
-podman run --rm \
+"$CONTAINER_ENGINE" run --rm \
   -v "$MD_DIR:/work" \
   -v "$TMP_TYP:/template.typ:ro" \
   "${FONT_VOLS[@]}" \

@@ -1,14 +1,26 @@
-FROM ghcr.io/typst/typst:latest
+# syntax=docker/dockerfile:1
 
-RUN apk add --no-cache curl tar
+# Pinned Typst release provides the statically linked (musl) binary
+FROM ghcr.io/typst/typst:0.15.1 AS typst
 
-ENV PKG_ROOT=/root/.local/share/typst/packages/preview/cmarker/0.1.8
+FROM alpine:3.23
 
-# Download official prebuilt package (WASM already included)
-RUN mkdir -p "$PKG_ROOT" && \
-    curl -L "https://packages.typst.org/preview/cmarker-0.1.8.tar.gz" -o "/tmp/pkg.tar.gz" && \
-    tar -xzf "/tmp/pkg.tar.gz" -C "$PKG_ROOT" && \
-    rm "/tmp/pkg.tar.gz"
+# Typst binary only — no build tools, no extra packages needed
+COPY --from=typst /bin/typst /bin/typst
+
+# cmarker package ships prebuilt WASM; download with busybox wget so no
+# curl/tar packages are required and everything stays in one layer
+ARG CMARKER_VERSION=0.1.10
+RUN set -eux; \
+    pkg_dir="/root/.local/share/typst/packages/preview/cmarker/${CMARKER_VERSION}"; \
+    mkdir -p "$pkg_dir"; \
+    wget -qO- "https://packages.typst.org/preview/cmarker-${CMARKER_VERSION}.tar.gz" \
+      | tar -xz -C "$pkg_dir"
+
+LABEL org.opencontainers.image.title="md2pdf" \
+      org.opencontainers.image.description="Markdown to PDF converter (Typst + cmarker)" \
+      org.opencontainers.image.source="https://github.com/app/md2pdf" \
+      org.opencontainers.image.licenses="MIT"
 
 WORKDIR /work
 ENTRYPOINT ["typst"]
