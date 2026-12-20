@@ -33,11 +33,11 @@
 // widen it with a show-set rule — the official way to adjust heading
 // spacing; it keeps `above` and `sticky` intact. Note that `em` here
 // resolves against the heading's own font size (1.4x/1.2x/1.0x the body
-// size), so 0.75em yields ~1.05/0.9/0.75em of the body font for levels
-// 1/2/3+: less than the spacing above (1.8em/1.44em), but clearly visible.
+// size), so 1em yields 1.4/1.2/1.0em of the body font for levels 1/2/3+:
+// clearly visible, yet less than the spacing above (1.8em/1.44em).
 // Do not use show-function rules with weak v() spacers around headings:
 // weak spacers collapse the built-in spacing and glue headings to text.
-#show heading: set block(below: 0.75em)
+#show heading: set block(below: 1em)
 
 // Typst cannot fetch remote images (no network access when compiling),
 // so an image with an http(s) URL would abort the whole build. Override
